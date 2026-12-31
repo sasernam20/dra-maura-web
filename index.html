@@ -17,18 +17,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
 
 <style>
-/* Galería premium de antes y después */
+/* Comparador interactivo: ANTES a la izquierda y DESPUÉS a la derecha */
 .resultados-showcase{max-width:1040px;margin:42px auto 0;position:relative}
-.resultado-stage{position:relative;overflow:hidden;aspect-ratio:16/9;min-height:300px;background:#17120e;border:1px solid rgba(201,169,110,.35);border-radius:8px;box-shadow:0 24px 70px rgba(0,0,0,.28);--split:50%}
-.resultado-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#17120e;display:block}
-.resultado-after-wrap{position:absolute;inset:0 0 0 auto;width:var(--split);overflow:hidden;border-left:2px solid #C9A96E}
-.resultado-after-wrap img{width:100%;max-width:none;object-fit:contain;object-position:right center}
-.resultado-tag{position:absolute;top:18px;z-index:3;padding:9px 14px;background:rgba(14,11,8,.78);border:1px solid rgba(201,169,110,.5);color:#fff;font-size:11px;letter-spacing:.16em;text-transform:uppercase;backdrop-filter:blur(8px)}
+.resultado-stage{--split:50%;position:relative;isolation:isolate;overflow:hidden;aspect-ratio:16/9;min-height:300px;background:#17120e;border:1px solid rgba(201,169,110,.38);border-radius:8px;box-shadow:0 24px 70px rgba(0,0,0,.28)}
+.resultado-image-link{position:absolute;inset:0;display:block;cursor:zoom-in}
+.resultado-image-link img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#17120e}
+.resultado-after-wrap{position:absolute;inset:0;clip-path:inset(0 0 0 var(--split));overflow:hidden;pointer-events:none}
+.resultado-after-wrap .resultado-image-link{pointer-events:auto}
+.resultado-after-wrap img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.resultado-divider{position:absolute;z-index:4;top:0;bottom:0;left:var(--split);width:2px;background:#C9A96E;transform:translateX(-1px);pointer-events:none;box-shadow:0 0 12px rgba(0,0,0,.35)}
+.resultado-handle{position:absolute;left:var(--split);top:50%;z-index:5;width:48px;height:48px;border:2px solid #fff;border-radius:50%;background:#C9A96E;color:#17120e;display:flex;align-items:center;justify-content:center;gap:2px;transform:translate(-50%,-50%);font-size:19px;font-weight:600;pointer-events:none;box-shadow:0 3px 16px rgba(0,0,0,.35)}
+.resultado-range{position:absolute;inset:0;z-index:6;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.resultado-tag{position:absolute;top:18px;z-index:3;padding:9px 14px;background:rgba(14,11,8,.82);border:1px solid rgba(201,169,110,.5);color:#fff;font-size:11px;letter-spacing:.16em;text-transform:uppercase;backdrop-filter:blur(8px);pointer-events:none}
 .resultado-tag.before{left:18px}.resultado-tag.after{right:18px}
-.resultado-divider{position:absolute;z-index:4;top:0;bottom:0;left:var(--split);width:2px;background:#C9A96E;pointer-events:none}
-.resultado-divider:after{content:'↔';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#C9A96E;color:#17120e;font-size:22px;box-shadow:0 4px 18px #0008}
-.resultado-range{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;z-index:5}
-.resultado-range:focus-visible{opacity:.12;outline:2px solid #C9A96E;outline-offset:-4px}
 .resultado-caption{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 4px 0}
 .resultado-caption h3{margin:0;color:#fff;font-family:'Cormorant Garamond',serif;font-size:clamp(25px,3vw,36px);font-weight:400}
 .resultado-caption p{margin:5px 0 0;color:rgba(255,255,255,.62);font-size:13px}
@@ -40,7 +41,7 @@
 .resultado-dot{width:7px;height:7px;border:0;border-radius:50%;padding:0;background:rgba(201,169,110,.35);cursor:pointer;transition:all .25s}
 .resultado-dot[aria-current="true"]{width:25px;border-radius:8px;background:#C9A96E}
 .resultado-hint{text-align:center;color:rgba(255,255,255,.48);font-size:11px;letter-spacing:.08em;margin:15px 0 0}
-@media(max-width:650px){.resultado-stage{aspect-ratio:4/3;min-height:230px}.resultado-caption{align-items:flex-start}.resultado-caption p{max-width:230px}.resultado-controls{margin-top:20px}.resultado-tag{top:10px;padding:7px 9px;font-size:9px}.resultado-tag.before{left:10px}.resultado-tag.after{right:10px}}
+@media(max-width:650px){.resultado-stage{aspect-ratio:4/3;min-height:230px}.resultado-caption{align-items:flex-start}.resultado-caption p{max-width:230px}.resultado-controls{margin-top:20px}.resultado-tag{top:10px;padding:7px 9px;font-size:9px}.resultado-tag.before{left:10px}.resultado-tag.after{right:10px}.resultado-handle{width:40px;height:40px}}
 </style>
 </head>
 <body>
@@ -285,15 +286,20 @@
       <p>Conoce algunos resultados de tratamientos odontológicos. Cada sonrisa y cada plan de tratamiento son únicos.</p>
     </div>
     <div class="resultados-showcase reveal" id="resultadosShowcase" aria-label="Galería de casos antes y después">
-      <div class="resultado-stage" id="resultadoStage" style="--split:50%">
-        <img id="resultadoBefore" src="caso-01-antes.webp" alt="Caso 01, antes del tratamiento" loading="eager">
+      <div class="resultado-stage" id="resultadoStage">
+        <a class="resultado-image-link" id="resultadoBeforeLink" href="caso-01-antes.webp" target="_blank" rel="noopener" aria-label="Abrir fotografía completa del antes">
+          <img id="resultadoBefore" src="caso-01-antes.webp" alt="Caso 01, antes del tratamiento" loading="eager">
+        </a>
         <div class="resultado-after-wrap" id="resultadoAfterWrap">
-          <img id="resultadoAfter" src="caso-01-despues.webp" alt="Caso 01, después del tratamiento" loading="eager">
+          <a class="resultado-image-link" id="resultadoAfterLink" href="caso-01-despues.webp" target="_blank" rel="noopener" aria-label="Abrir fotografía completa del después">
+            <img id="resultadoAfter" src="caso-01-despues.webp" alt="Caso 01, después del tratamiento" loading="eager">
+          </a>
         </div>
         <span class="resultado-tag before">Antes</span>
         <span class="resultado-tag after">Después</span>
-        <div class="resultado-divider" id="resultadoDivider"></div>
-        <input class="resultado-range" id="resultadoRange" type="range" min="0" max="100" value="50" aria-label="Desliza para comparar el antes y el después">
+        <div class="resultado-divider" aria-hidden="true"></div>
+        <div class="resultado-handle" aria-hidden="true">‹ ›</div>
+        <input class="resultado-range" id="resultadoRange" type="range" min="0" max="100" value="50" aria-label="Desliza para comparar antes y después">
       </div>
       <div class="resultado-caption">
         <div><h3 id="resultadoTitle">Transformación de sonrisa</h3><p id="resultadoDescription">Desliza el control para comparar el resultado.</p></div>
@@ -310,7 +316,7 @@
         </div>
         <button class="resultado-arrow" id="resultadoNext" type="button" aria-label="Ver caso siguiente">›</button>
       </div>
-      <p class="resultado-hint">MUEVE EL CONTROL SOBRE LA FOTOGRAFÍA PARA DESCUBRIR LA TRANSFORMACIÓN</p>
+      <p class="resultado-hint">TOCA CUALQUIERA DE LAS FOTOGRAFÍAS PARA ABRIRLA COMPLETA</p>
     </div>
     <div class="res-cta reveal"><a href="https://wa.me/573144782009?text=Hola%20Dra.%20Maura%2C%20quiero%20informaci%C3%B3n%20y%20agendar%20una%20valoraci%C3%B3n" class="btn btn-gold" target="_blank" rel="noopener">Quiero mi Valoración</a></div>
   </div>
@@ -618,58 +624,40 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-  var form = document.getElementById('contactForm');
-  if (!form) return;
-  form.addEventListener('submit', function (event) {
-    event.preventDefault();
-    var nombre = document.getElementById('nombre').value.trim();
-    var telefono = document.getElementById('telefono').value.trim();
-    var email = document.getElementById('email').value.trim();
-    var tratamiento = document.getElementById('tratamiento').value;
-    var mensaje = document.getElementById('mensaje').value.trim();
-    var texto = 'Hola Dra. Maura, quiero solicitar una valoración.%0A' +
-      'Nombre: ' + encodeURIComponent(nombre) + '%0A' +
-      'Mi WhatsApp: ' + encodeURIComponent(telefono) + '%0A' +
-      'Correo: ' + encodeURIComponent(email || 'No indicado') + '%0A' +
-      'Tratamiento: ' + encodeURIComponent(tratamiento || 'Quiero asesoría') + '%0A' +
-      'Mensaje: ' + encodeURIComponent(mensaje || 'Quisiera más información.');
-    window.open('https://wa.me/573144782009?text=' + texto, '_blank', 'noopener');
-  });
-});
-</script>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
   const cases = [1, 2, 3, 4, 5];
   let current = 0;
   const stage = document.getElementById('resultadoStage');
   const before = document.getElementById('resultadoBefore');
   const after = document.getElementById('resultadoAfter');
-  const afterWrap = document.getElementById('resultadoAfterWrap');
+  const beforeLink = document.getElementById('resultadoBeforeLink');
+  const afterLink = document.getElementById('resultadoAfterLink');
   const range = document.getElementById('resultadoRange');
   const count = document.getElementById('resultadoCount');
   const title = document.getElementById('resultadoTitle');
   const description = document.getElementById('resultadoDescription');
   const dots = Array.from(document.querySelectorAll('.resultado-dot'));
-  if (!stage || !range) return;
+  if (!stage || !before || !after || !range) return;
 
-  function syncAfterImageWidth() { after.style.width = stage.clientWidth + 'px'; }
   function setSplit(value) {
     const split = Math.max(0, Math.min(100, Number(value)));
     stage.style.setProperty('--split', split + '%');
-    afterWrap.style.width = split + '%';
-    syncAfterImageWidth();
   }
   function showCase(index) {
     current = (index + cases.length) % cases.length;
     const number = String(cases[current]).padStart(2, '0');
-    before.src = 'caso-' + number + '-antes.webp';
-    after.src = 'caso-' + number + '-despues.webp';
+    const beforeSrc = 'caso-' + number + '-antes.webp';
+    const afterSrc = 'caso-' + number + '-despues.webp';
+    before.src = beforeSrc;
+    after.src = afterSrc;
+    beforeLink.href = beforeSrc;
+    afterLink.href = afterSrc;
     before.alt = 'Caso ' + number + ', antes del tratamiento';
     after.alt = 'Caso ' + number + ', después del tratamiento';
+    beforeLink.setAttribute('aria-label', 'Abrir fotografía completa del antes, caso ' + number);
+    afterLink.setAttribute('aria-label', 'Abrir fotografía completa del después, caso ' + number);
     count.textContent = 'CASO ' + number + ' / 05';
     title.textContent = 'Transformación de sonrisa';
-    description.textContent = 'Desliza el control para comparar el resultado.';
+    description.textContent = 'Desliza la línea central para descubrir el antes y el después.';
     range.value = 50;
     setSplit(50);
     dots.forEach((dot, i) => dot.setAttribute('aria-current', i === current ? 'true' : 'false'));
@@ -679,8 +667,6 @@ document.addEventListener('DOMContentLoaded', function () {
   document.getElementById('resultadoNext').addEventListener('click', () => showCase(current + 1));
   dots.forEach(dot => dot.addEventListener('click', () => showCase(Number(dot.dataset.case))));
   showCase(0);
-  window.addEventListener('resize', syncAfterImageWidth);
-  if (after.complete) syncAfterImageWidth(); else after.addEventListener('load', syncAfterImageWidth, { once: true });
 });
 </script>
 
